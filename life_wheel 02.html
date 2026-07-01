@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>چرخ زندگی - نسخه پیشرفته</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800&display=swap');
+
+    :root {
+      --bg1: #f5f7fb;
+      --bg2: #eef4ff;
+      --card: rgba(255,255,255,0.9);
+      --primary: #2563eb;
+      --primary2: #0ea5e9;
+      --text: #1f2937;
+      --muted: #64748b;
+      --border: #dbe4f0;
+      --shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(37,99,235,0.12), transparent 30%),
+        radial-gradient(circle at bottom left, rgba(14,165,233,0.10), transparent 28%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+      color: #fff;
+      border-radius: 28px;
+      padding: 28px 28px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='400' viewBox='0 0 1200 400'%3E%3Cg fill='none' stroke='rgba(255,255,255,0.10)' stroke-width='2'%3E%3Ccircle cx='200' cy='100' r='80'/%3E%3Ccircle cx='980' cy='260' r='120'/%3E%3Ccircle cx='700' cy='80' r='50'/%3E%3Cpath d='M0 300 C180 220, 240 380, 420 300 S780 220, 960 300 S1140 380, 1200 300'/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat;
+      pointer-events: none;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 15px;
+      opacity: 0.95;
+      line-height: 1.9;
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.7);
+      backdrop-filter: blur(14px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #fff, #f8fbff);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .panel-head .hint {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .panel-body {
+      padding: 18px 18px 4px;
+    }
+
+    .section {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .section summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(90deg, #f8fbff, #ffffff);
+      font-weight: 700;
+    }
+
+    .section summary::-webkit-details-marker { display: none; }
+
+    .section summary .title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, var(--primary), var(--primary2));
+      color: #fff;
+      min-width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      font-size: 14px;
+      box-shadow: 0 10px 20px rgba(37,99,235,0.25);
+    }
+
+    .avg-box {
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .items {
+      padding: 6px 18px 18px;
+    }
+
+    .item {
+      display: grid;
+      grid-template-columns: 1fr 170px 70px;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 0;
+      border-top: 1px dashed #e8edf5;
+    }
+
+    .item:first-child { border-top: none; }
+
+    .item label {
+      font-size: 14px;
+      line-height: 1.8;
+      color: #243447;
+    }
+
+    .range {
+      width: 100%;
+    }
+
+    .num {
+      width: 70px;
+      padding: 9px 8px;
+      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .num:focus, .range:focus {
+      border-color: var(--primary);
+    }
+
+    .chart-wrap {
+      padding: 18px;
+    }
+
+    .chart-box {
+      height: 560px;
+      background: linear-gradient(180deg, #ffffff, #f8fbff);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+
+    .stat .name {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      line-height: 1.6;
+    }
+
+    .stat .value {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-family: inherit;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary2));
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 1100px) {
+      .layout { grid-template-columns: 1fr; }
+      .chart-box { height: 480px; }
+    }
+
+    @media (max-width: 720px) {
+      .item {
+        grid-template-columns: 1fr;
+      }
+      .stats {
+        grid-template-columns: 1fr;
+      }
+      .header h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>چرخ زندگی — نسخه تعاملی پیشرفته</h1>
+      <p>
+        برای هر آیتم، عددی بین ۰ تا ۱۰ وارد کن. میانگین هر حوزه به‌صورت خودکار محاسبه می‌شود
+        و نمودار راداری به‌روز می‌گردد. این نسخه مطابق با زیرآیتم‌های سند <strong>life wheel inventory</strong> طراحی شده است.
+      </p>
+    </div>
+
+    <div class="layout">
+      <!-- Left: inputs -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2>ورودی آیتم‌ها</h2>
+          <div class="hint">عددها از ۰ تا ۱۰</div>
+        </div>
+        <div class="panel-body" id="sections"></div>
+      </div>
+
+      <!-- Right: chart -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2>نمودار چرخ زندگی</h2>
+          <div class="hint">میانگین حوزه‌ها</div>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart-box">
+            <canvas id="lifeChart"></canvas>
+          </div>
+
+          <div class="stats" id="stats"></div>
+
+          <div class="actions">
+            <button class="btn-primary" onclick="resetAll()">بازنشانی همه</button>
+            <button class="btn-ghost" onclick="fillSample()">نمونه‌داده</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const dataModel = [
+    {
+      title: "سلامت جسمی",
+      items: [
+        "روزی حداقل 6 ساعت خوابیده‌ام.",
+        "هفته‌ای حداقل 3 ساعت تحرک بدنی به قصد ورزش داشته‌ام.",
+        "هفته‌ای حداقل 5 وعده غذایی گرم و سالم خورده‌ام.",
+        "بیماری مزمن یا مسئله جسمانی حادی نداشته‌ام."
+      ]
+    },
+    {
+      title: "کسب و کار",
+      items: [
+        "از انجام کارم لذت برده‌ام.",
+        "برنامه روزانه کاری‌ام تقریباً از قبل مشخص بوده است.",
+        "در شغلم احساس دستاورد و پیشرفت داشته‌ام."
+      ]
+    },
+    {
+      title: "وضعیت مالی",
+      items: [
+        "نگرانی جدی بابت مخارج زندگی‌ام نداشته‌ام.",
+        "ماهانه حداقل 10 درصد درآمدم را پس‌انداز کرده‌ام.",
+        "اهداف مالی مشخص و واضحی داشته‌ام.",
+        "دقیقاً حساب دخل و خرج زندگی‌ام را می‌دانستم."
+      ]
+    },
+    {
+      title: "روابط خانوادگی",
+      items: [
+        "هفته‌ای حداقل 15 ساعت با خانواده‌ام وقت کیفی گذرانده‌ام.",
+        "از رابطه با همسر و فرزندانم احساس رضایت داشته‌ام.",
+        "در جشن‌های خانوادگی حضور و مشارکت فعال داشته‌ام.",
+        "احساس می‌کنم نیازم به محبت به نحو مطلوبی برآورده شده است."
+      ]
+    },
+    {
+      title: "روابط اجتماعی",
+      items: [
+        "هفته‌ای حداقل 2 ساعت با دوست یا دوستان صمیمی‌ام وقت گذرانده‌ام.",
+        "با افراد جدیدی آشنا شده‌ام که رابطه با آن‌ها برایم لذت‌بخش است.",
+        "توانسته‌ام با دوست یا دوستانم درد و دل کنم یا راز دلم را بگویم."
+      ]
+    },
+    {
+      title: "تفریح و سرگرمی",
+      items: [
+        "حداقل یک مسافرت 3 روزه یا بیشتر به قصد فراغت رفته‌ام.",
+        "سرگرمی ثابت روزانه یا هفتگی داشته‌ام.",
+        "هفته‌ای حداقل 4 ساعت را صرف فعالیت تفریحی مورد علاقه‌ام کرده‌ام."
+      ]
+    },
+    {
+      title: "معنویت (زندگی با معنا و اصالت)",
+      items: [
+        "خودم را شخصی معتقد و با ایمان می‌بینم.",
+        "در راستای هدفی فعالیت کرده‌ام که معنای زندگی مرا تأمین کرده است."
+      ]
+    },
+    {
+      title: "سلامت روانی",
+      items: [
+        "اتمسفر هیجانی مثبت و آرامش نسبتاً خوبی را تجربه کرده‌ام.",
+        "نگرش خوش‌بینانه‌ای در قبال امور جاری و روزمره زندگی داشته‌ام.",
+        "توانسته‌ام استرس و هیجانات ناخوشایندم را به نحو مناسبی مدیریت کنم.",
+        "حداقل یکبار درباره سلامت روانی‌ام از یک متخصص مشورت گرفته‌ام."
+      ]
+    },
+    {
+      title: "توسعه فردی (یادگیری و رشد)",
+      items: [
+        "مطالب زیادی را آموخته‌ام که تاثیر عینی در بهبود زندگی شخصی یا کاری من داشته است."
+      ]
+    }
+  ];
+
+  const sectionsEl = document.getElementById("sections");
+  const statsEl = document.getElementById("stats");
+
+  const allValues = dataModel.map(section => section.items.map(() => 5));
+
+  function buildUI() {
+    sectionsEl.innerHTML = "";
+    dataModel.forEach((section, sIndex) => {
+      const details = document.createElement("details");
+      details.className = "section";
+      if (sIndex === 0) details.open = true;
+
+      const avg = calcSectionAvg(sIndex);
+
+      details.innerHTML = `
+        <summary>
+          <div class="title">
+            <span class="badge">${sIndex + 1}</span>
+            <span>${section.title}</span>
+          </div>
+          <div class="avg-box">میانگین: <span id="avg-${sIndex}">${avg.toFixed(1)}</span></div>
+        </summary>
+        <div class="items">
+          ${section.items.map((item, iIndex) => `
+            <div class="item">
+              <label>${iIndex + 1}. ${item}</label>
+              <input class="range" type="range" min="0" max="10" step="0.5"
+                value="${allValues[sIndex][iIndex]}"
+                oninput="setValue(${sIndex}, ${iIndex}, this.value)">
+              <input class="num" type="number" min="0" max="10" step="0.5"
+                value="${allValues[sIndex][iIndex]}"
+                oninput="setValue(${sIndex}, ${iIndex}, this.value)">
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      sectionsEl.appendChild(details);
+    });
+  }
+
+  function setValue(sectionIndex, itemIndex, value) {
+    let v = parseFloat(value);
+    if (isNaN(v)) return;
+    v = Math.max(0, Math.min(10, v));
+    allValues[sectionIndex][itemIndex] = v;
+
+    const section = sectionsEl.querySelectorAll(".section")[sectionIndex];
+    const range = section.querySelectorAll('input[type="range"]')[itemIndex];
+    const num = section.querySelectorAll('input[type="number"]')[itemIndex];
+    if (range.value != v) range.value = v;
+    if (num.value != v) num.value = v;
+
+    document.getElementById(`avg-${sectionIndex}`).textContent = calcSectionAvg(sectionIndex).toFixed(1);
+    updateChart();
+    updateStats();
+  }
+
+  function calcSectionAvg(sectionIndex) {
+    const arr = allValues[sectionIndex];
+    const sum = arr.reduce((a, b) => a + b, 0);
+    return arr.length ? sum / arr.length : 0;
+  }
+
+  function getAverages() {
+    return dataModel.map((_, idx) => calcSectionAvg(idx));
+  }
+
+  const ctx = document.getElementById("lifeChart").getContext("2d");
+
+  const gradientFill = ctx.createLinearGradient(0, 0, 0, 400);
+  gradientFill.addColorStop(0, "rgba(37, 99, 235, 0.35)");
+  gradientFill.addColorStop(1, "rgba(14, 165, 233, 0.05)");
+
+  const chart = new Chart(ctx, {
+    type: "radar",
+    data: {
+      labels: dataModel.map(s => s.title),
+      datasets: [{
+        label: "میانگین هر حوزه",
+        data: getAverages(),
+        fill: true,
+        backgroundColor: gradientFill,
+        borderColor: "#2563eb",
+        borderWidth: 3,
+        pointBackgroundColor: "#0ea5e9",
+        pointBorderColor: "#ffffff",
+        pointBorderWidth: 2,
+        pointRadius: 5,
+        pointHoverRadius: 8,
+        pointHoverBackgroundColor: "#2563eb",
+        pointHoverBorderColor: "#ffffff",
+        tension: 0.25
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        r: {
+          min: 0,
+          max: 10,
+          ticks: {
+            stepSize: 1,
+            backdropColor: "transparent",
+            color: "#64748b",
+            font: {
+              family: "Vazirmatn"
+            }
+          },
+          grid: {
+            color: "rgba(148, 163, 184, 0.25)"
+          },
+          angleLines: {
+            color: "rgba(148, 163, 184, 0.28)"
+          },
+          pointLabels: {
+            color: "#1f2937",
+            font: {
+              family: "Vazirmatn",
+              size: 13,
+              weight: "700"
+            }
+          }
+        }
+      },
+      plugins: {
+        legend: {
+          labels: {
+            font: {
+              family: "Vazirmatn"
+            }
+          }
+        },
+        tooltip: {
+          titleFont: { family: "Vazirmatn" },
+          bodyFont: { family: "Vazirmatn" },
+          callbacks: {
+            label: function(context) {
+              return `میانگین: ${context.raw.toFixed(1)} از 10`;
+            }
+          }
+        }
+      }
+    }
+  });
+
+  function updateChart() {
+    chart.data.datasets[0].data = getAverages();
+    chart.update();
+  }
+
+  function updateStats() {
+    const avgs = getAverages();
+    statsEl.innerHTML = avgs.map((v, i) => `
+      <div class="stat">
+        <div class="name">${dataModel[i].title}</div>
+        <div class="value">${v.toFixed(1)}</div>
+      </div>
+    `).join("");
+  }
+
+  function resetAll() {
+    dataModel.forEach((section, s) => {
+      section.items.forEach((_, i) => {
+        allValues[s][i] = 5;
+      });
+    });
+    buildUI();
+    updateChart();
+    updateStats();
+  }
+
+  function fillSample() {
+    const sample = [
+      [7, 6, 8, 7],
+      [8, 7, 6],
+      [6, 7, 5, 6],
+      [7, 8, 7, 6],
+      [6, 7, 7],
+      [5, 6, 6],
+      [8, 7],
+      [6, 7, 6, 5],
+      [7]
+    ];
+
+    sample.forEach((sectionArr, s) => {
+      sectionArr.forEach((val, i) => {
+        if (allValues[s] && typeof allValues[s][i] !== "undefined") {
+          allValues[s][i] = val;
+        }
+      });
+    });
+
+    buildUI();
+    updateChart();
+    updateStats();
+  }
+
+  buildUI();
+  updateStats();
+</script>
+</body>
+</html>
